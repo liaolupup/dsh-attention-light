@@ -115,7 +115,7 @@ window.__ModuleLoader__.load({
     }
 
     function normalizeAttentionPositionMode(value) {
-      return value === 'fixed' ? 'fixed' : 'free'
+      return value === 'free' ? 'free' : 'fixed'
     }
 
     function readAttentionPositionMode() {
@@ -125,10 +125,10 @@ window.__ModuleLoader__.load({
           const raw = storage.getItem(ATTENTION_POSITION_MODE_KEY)
           if (raw === 'fixed' || raw === 'free') return raw
         } catch {
-          // Blocked storage falls back to the default free-drag mode.
+          // Blocked storage falls back to the default fixed mode.
         }
       }
-      return 'free'
+      return 'fixed'
     }
 
     function writeAttentionPositionMode(value) {
