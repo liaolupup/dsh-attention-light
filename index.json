@@ -16,19 +16,51 @@
         "zh": "页面呼吸灯"
       },
       "description": {
-        "en": "A page-resident 18px breathing light for DeepSeek Harness: pending approvals, questions, and plan reviews expand around it into a compact notice pill, and a click opens a frosted-glass task list; running and completed-unread sessions are also shown. Drag it freely or pin it to the conversation top-right, hide it, and exclude whole workspace subtrees in Settings. Client-only, no network, no notifications sent, no dependency on other plugins.",
-        "zh": "页面常驻的 18px 呼吸灯：有等待你处理的审批、提问或计划审阅时在呼吸灯中心四周展开为简短提示胶囊，点击后变为毛玻璃任务列表；也显示正在执行与已完成未读的会话。支持自由拖动或固定在对话窗口右上角，可在设置中隐藏并按工作区树排除工作区。仅使用 DSH 客户端内置状态，不联网、不发送通知、不依赖其他插件。"
+        "en": "Attention Light: a conversation-page 18px breathing light for DeepSeek Harness (DSH). Pending approvals, questions, and plan reviews expand around it into a compact notice pill, and a click opens a frosted-glass task list; running and completed-unread sessions are also shown. Drag it freely or pin it to the conversation top-right, hide it, and exclude whole workspace subtrees in Settings. Client-only, no network, no notifications sent, no dependency on other plugins.",
+        "zh": "会话页常驻的 18px 呼吸灯（Attention Light）：有等待处理的审批、提问或计划审阅时展开为提示胶囊，点击后变为毛玻璃任务列表；也显示正在执行与已完成未读的会话。支持自由拖动或固定在对话窗口右上角，可在设置中隐藏并按工作区树排除工作区。仅使用 DSH 客户端内置状态，不联网、不发送通知、不依赖其他插件。"
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSI4IiB5MT0iNCIgeDI9IjU2IiB5Mj0iNjAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzJCMkUzQSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTEwMTYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9yYiIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgyOCAyNikgcm90YXRlKDU1KSBzY2FsZSgxOCkiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjQTdCNEM5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iIzZFN0M5MiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzRDQ4NUMiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHJvdGF0ZSg5MCkgc2NhbGUoMjkpIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzdERDNGQyIgc3RvcC1vcGFjaXR5PSIwLjM0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iIzYwQTVGQSIgc3RvcC1vcGFjaXR5PSIwLjEyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYwQTVGQSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxNiIgZmlsbD0idXJsKCNiZykiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjEwKSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjkiIGZpbGw9InVybCgjZ2xvdykiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxNCIgZmlsbD0iIzFCMUUyNyIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMTQpIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMSIgZmlsbD0idXJsKCNvcmIpIi8+CiAgPGVsbGlwc2UgY3g9IjI4LjYiIGN5PSIyOCIgcng9IjMuNiIgcnk9IjIuNCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjI2KSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDI4LjYgMjgpIi8+CiAgPGNpcmNsZSBjeD0iNDUuNSIgY3k9IjE5IiByPSIzLjIiIGZpbGw9IiNGNTlFMEIiLz4KICA8Y2lyY2xlIGN4PSI0OS41IiBjeT0iMjgiIHI9IjIuMiIgZmlsbD0iIzEwQjk4MSIvPgogIDxjaXJjbGUgY3g9IjQ4LjgiIGN5PSIzOCIgcj0iMiIgZmlsbD0iIzNCODJGNiIvPgo8L3N2Zz4K",
       "author": "leisurexl",
+      "metadata": {
+        "keywords": [
+          "deepseek-harness",
+          "dsh",
+          "dsh-plugin",
+          "attention",
+          "attention-light",
+          "breathing-light",
+          "page-breathing-light",
+          "session-status",
+          "pending-interaction",
+          "notification",
+          "notification-pill",
+          "reminder",
+          "task-list",
+          "unread-badge",
+          "running-sessions",
+          "workspace",
+          "ui-overlay",
+          "productivity",
+          "呼吸灯",
+          "页面呼吸灯",
+          "会话状态",
+          "任务提醒",
+          "会话提醒",
+          "审批提醒",
+          "待办列表",
+          "任务列表",
+          "通知胶囊",
+          "提醒"
+        ]
+      },
       "homepage": "https://github.com/liaolupup/dsh-attention-light#readme",
       "repository": {
         "url": "https://github.com/liaolupup/dsh-attention-light"
       },
       "versions": [
         {
-          "version": "0.1.0",
-          "publishTimestamp": 1798082647,
+          "version": "0.1.1",
+          "publishTimestamp": 1798083883,
           "source": {
             "type": "npm"
           },

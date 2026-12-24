@@ -68,9 +68,17 @@ test('host entry is an empty bundle mount and locale metadata has detail documen
   assert.ok(!/<script|<foreignObject|\son[a-z]+\s*=/i.test(icon))
   assert.ok(Buffer.byteLength(icon, 'utf8') < 256 * 1024)
   const readme = read('README.md')
-  assert.ok(readme.includes('npm publish'))
+  const releasing = read('docs/RELEASING.md')
   assert.ok(readme.includes('Discover'))
   assert.ok(readme.includes('dsh-attention-light'))
+  assert.ok(readme.includes('dsh plugin --profile desktop add dsh-attention-light'))
+  assert.ok(releasing.includes('npm publish'))
+  const screenshots = [...new Set([...readme.matchAll(/docs\/screenshots\/[A-Za-z0-9._/-]+\.png/g)].map(match => match[0]))]
+  assert.ok(screenshots.length >= 4, 'README must reference the four preview screenshots')
+  for (const screenshot of screenshots) {
+    const image = fs.readFileSync(path.join(ROOT, screenshot))
+    assert.equal(image.subarray(1, 4).toString(), 'PNG', `${screenshot} must be a PNG`)
+  }
 })
 
 test('market index is format 1, points at the published npm version, and inlines the icon', () => {
@@ -82,6 +90,8 @@ test('market index is format 1, points at the published npm version, and inlines
   const plugin = index.plugins[0]
   assert.equal(plugin.name, pkg.name)
   assert.equal(plugin.author, pkg.author)
+  assert.deepEqual(plugin.metadata && plugin.metadata.keywords, pkg.keywords)
+  assert.ok(pkg.keywords.some(keyword => /[\u4e00-\u9fff]/.test(keyword)), 'Chinese search keywords are present')
   assert.equal(plugin.title.zh, JSON.parse(read('locale/zh.json')).meta.title)
   assert.equal(plugin.title.en, JSON.parse(read('locale/en.json')).meta.title)
   assert.equal(plugin.description.zh, JSON.parse(read('locale/zh.json')).meta.description)

@@ -22,6 +22,9 @@ const plugin = {
   description: { en: en.description, zh: zh.description },
   icon,
   author: pkg.author,
+  ...(Array.isArray(pkg.keywords) && pkg.keywords.length > 0
+    ? { metadata: { keywords: pkg.keywords } }
+    : {}),
   ...(pkg.homepage ? { homepage: pkg.homepage } : {}),
   ...(pkg.repository && typeof pkg.repository === 'object' && pkg.repository.url
     ? { repository: { url: String(pkg.repository.url).replace(/^git\+/, '').replace(/\.git$/, '') } }

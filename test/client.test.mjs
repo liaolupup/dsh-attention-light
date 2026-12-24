@@ -256,6 +256,7 @@ function createAttentionEnvironment(options = {}) {
     statuses: options.statuses || new Map(),
     sessions: options.sessions || { phase: 'ready', byId: {} },
     workspaces: options.workspaces || { items: [] },
+    activePanelId: options.activePanelId ?? null,
   }
   let statusCalls = 0
   const selectorLog = { status: [], sessions: [] }
@@ -275,6 +276,10 @@ function createAttentionEnvironment(options = {}) {
     useWorkspaces: (selector) => {
       if (typeof selector !== 'function') throw new TypeError('selector is not a function')
       return selector(state.workspaces)
+    },
+    usePanelInfo: (selector) => {
+      if (typeof selector !== 'function') throw new TypeError('selector is not a function')
+      return selector({ activePanelId: state.activePanelId })
     },
   }
   function render() {
@@ -2257,6 +2262,67 @@ test('the display switch hides the overlay immediately, closes an open list, and
   assert.ok(orb, 'the orb returns when visibility is re-enabled')
   assert.equal(findIsland(tree), null, 'hiding closed the list instead of restoring it open')
   assert.equal(orb.props['data-notice'], 'true', 'pending notice state is rebuilt from current statuses')
+  env.hooks.cleanupAll()
+})
+
+test('the overlay renders only on the conversation panel and restores collapsed state after returning', () => {
+  const env = createAttentionEnvironment({
+    statuses: new Map([['s1', makeStatus('approval', makeApproval('bash', 'panel-1'))]]),
+    sessions: makeSessions(),
+  })
+  let tree = renderWithEffects(env)
+  findOrb(tree).props.onClick()
+  tree = renderWithEffects(env)
+  assert.ok(findIsland(tree), 'precondition: the list is open')
+
+  env.state.activePanelId = 'plugins'
+  tree = renderWithEffects(env)
+  assert.equal(tree, null, 'the overlay is hidden on the Plugins main panel')
+  assert.equal(env.storage.getItem('dsh-attention-light.visible.v1'), null, 'page visibility does not alter the display preference')
+
+  env.state.activePanelId = 'schedules'
+  tree = renderWithEffects(env)
+  assert.equal(tree, null, 'the overlay is hidden on the Automations/Schedules panel')
+
+  env.state.activePanelId = null
+  tree = renderWithEffects(env)
+  const orb = findOrb(tree)
+  assert.ok(orb, 'the light returns on the conversation panel')
+  assert.equal(findIsland(tree), null, 'returning closes the list instead of restoring it open')
+  assert.equal(orb.props['data-notice'], 'true', 'pending state is rebuilt from current session status')
+  env.hooks.cleanupAll()
+})
+
+test('fixed mode stops measuring conversation geometry while a non-conversation panel is active', () => {
+  const env = createAttentionEnvironment()
+  const state = createConversationStub({ left: 280, top: 76, right: 920, bottom: 776, width: 640, height: 700 })
+  let queries = 0
+  env.documentTarget.querySelector = selector => {
+    if (selector === '[data-conversation-content]') {
+      queries++
+      return state.node
+    }
+    return null
+  }
+  env.api.setAttentionPositionMode('fixed')
+  let tree = renderWithEffects(env)
+  assert.ok(findOrb(tree))
+  assert.ok(queries > 0, 'precondition: fixed mode measured the conversation geometry')
+
+  env.state.activePanelId = 'plugins'
+  tree = renderWithEffects(env)
+  assert.equal(tree, null)
+  const hiddenQueries = queries
+  env.windowEvents.dispatch('resize')
+  renderWithEffects(env)
+  assert.equal(queries, hiddenQueries, 'hidden panels do not run resize-driven geometry measurements')
+
+  state.rect = { left: 0, top: 76, right: 760, bottom: 776, width: 760, height: 700 }
+  env.state.activePanelId = null
+  tree = renderWithEffects(env)
+  assert.ok(findOrb(tree))
+  assert.equal(findOrb(tree).props.style.right, '250px', 'returning to the conversation immediately uses its current geometry')
+  assert.equal(findOrb(tree).props.style.top, '86px')
   env.hooks.cleanupAll()
 })
 

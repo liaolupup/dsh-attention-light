@@ -43,6 +43,11 @@ window.__ModuleLoader__.load({
     const EMPTY_ATTENTION_STATUS_MAP = new Map()
     const EMPTY_ATTENTION_WORKSPACES = Object.freeze([])
     const attentionWorkspacesSelector = function (state) { return state }
+    // shell.overlay's usePanelInfo reports a null activePanelId on Conversation
+    // and a non-null id while another root main panel (Plugins, Schedules, ...) is showing.
+    const attentionConversationPanelSelector = function (info) {
+      return !info || info.activePanelId === null || info.activePanelId === undefined
+    }
     let attentionPositionCache = null
     let attentionFixedPositionCache = null
     const attentionPositionModeStore = { mode: null, listeners: new Set() }
@@ -970,6 +975,10 @@ window.__ModuleLoader__.load({
       const useSessionStatus = props && props.useSessionStatus
       const useSessions = props && props.useSessions
       const useWorkspaces = props && props.useWorkspaces
+      const usePanelInfo = props && props.usePanelInfo
+      const onConversation = typeof usePanelInfo === 'function'
+        ? usePanelInfo(attentionConversationPanelSelector) !== false
+        : true
       const statusMap = typeof useSessionStatus === 'function'
         ? useSessionStatus(attentionStatusSelector)
         : EMPTY_ATTENTION_STATUS_MAP
@@ -994,6 +1003,7 @@ window.__ModuleLoader__.load({
       React.useEffect(function () {
         return subscribeAttentionVisible(setAttentionVisibleState)
       }, [])
+      const overlayVisible = visible && onConversation
       const items = collectAttentionItems(statusMap, sessions, excludedWorkspaces, workspaceItems)
       const itemsSignature = items.map(function (item) { return item.key }).join('\u0001')
 
@@ -1127,6 +1137,7 @@ window.__ModuleLoader__.load({
           setFixedPosition(null)
           return undefined
         }
+        if (!overlayVisible) return undefined
         let stopped = false
         let frame = null
         let resizeObserver = null
@@ -1244,7 +1255,7 @@ window.__ModuleLoader__.load({
           if (fixedMoveTimer !== null) { try { clearTimeout(fixedMoveTimer) } catch { /* ignore */ } }
           if (interval !== null) { try { clearInterval(interval) } catch { /* ignore */ } }
         }
-      }, [positionMode])
+      }, [positionMode, overlayVisible])
 
       React.useEffect(function () {
         const update = function () { setViewport(attentionViewportSize()) }
@@ -1736,15 +1747,15 @@ window.__ModuleLoader__.load({
         setExpanded(false)
       }
       React.useEffect(function () {
-        if (visible) return
+        if (overlayVisible) return
         clearCollapseTimer()
         autoExpandedRef.current = false
         shouldFocusPanelRef.current = false
         setExpanded(false)
         setDragging(false)
         dragRef.current = null
-      }, [visible])
-      if (!visible) return null
+      }, [overlayVisible])
+      if (!overlayVisible) return null
       return h(
         'div',
         {
