@@ -1,0 +1,66 @@
+{
+  "name": "dsh-attention-light",
+  "version": "0.1.0",
+  "description": "A standalone 18px breathing attention light for DeepSeek Harness: a draggable orb or one pinned to the conversation top-right, morphing into a notice pill and frosted-glass task list for pending human actions, running sessions, and unread completions.",
+  "type": "module",
+  "license": "MIT",
+  "author": "leisurexl",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "attention",
+    "breathing-light",
+    "running-sessions",
+    "productivity"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "README.md",
+    "icon.svg",
+    "LICENSE",
+    "docs",
+    "index.json",
+    "scripts"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.js client.js",
+    "pack:check": "npm pack --dry-run",
+    "market:index": "node scripts/make-market-index.mjs"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session-status",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  }
+}

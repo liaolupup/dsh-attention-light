@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Attention Light",
+    "description": "A page-resident 18px breathing light for DeepSeek Harness: pending approvals, questions, and plan reviews expand around it into a compact notice pill, and a click opens a frosted-glass task list; running and completed-unread sessions are also shown. Drag it freely or pin it to the conversation top-right, hide it, and exclude whole workspace subtrees in Settings. Client-only, no network, no notifications sent, no dependency on other plugins.",
+    "detail": "docs/DETAIL.md"
+  }
+}

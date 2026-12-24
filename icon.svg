@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2B2E3A"/>
+      <stop offset="1" stop-color="#0E1016"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(28 26) rotate(55) scale(18)">
+      <stop stop-color="#A7B4C9"/>
+      <stop offset="0.45" stop-color="#6E7C92"/>
+      <stop offset="1" stop-color="#3D485C"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) rotate(90) scale(29)">
+      <stop stop-color="#7DD3FC" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#60A5FA" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+  <circle cx="32" cy="32" r="29" fill="url(#glow)"/>
+  <circle cx="32" cy="32" r="14" fill="#1B1E27" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+  <circle cx="32" cy="32" r="11" fill="url(#orb)"/>
+  <ellipse cx="28.6" cy="28" rx="3.6" ry="2.4" fill="rgba(255,255,255,0.26)" transform="rotate(-28 28.6 28)"/>
+  <circle cx="45.5" cy="19" r="3.2" fill="#F59E0B"/>
+  <circle cx="49.5" cy="28" r="2.2" fill="#10B981"/>
+  <circle cx="48.8" cy="38" r="2" fill="#3B82F6"/>
+</svg>
