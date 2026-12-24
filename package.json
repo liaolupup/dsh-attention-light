@@ -5,6 +5,14 @@
   "type": "module",
   "license": "MIT",
   "author": "leisurexl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liaolupup/dsh-attention-light.git"
+  },
+  "homepage": "https://github.com/liaolupup/dsh-attention-light#readme",
+  "bugs": {
+    "url": "https://github.com/liaolupup/dsh-attention-light/issues"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh",
