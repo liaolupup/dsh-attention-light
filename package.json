@@ -1,6 +1,6 @@
 {
   "name": "dsh-attention-light",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Attention Light (页面呼吸灯) — a standalone DeepSeek Harness (DSH) plugin that turns pending approvals, questions, plan reviews, running sessions, and unread completions into an 18px breathing orb, notice pill, and frosted-glass task list.",
   "type": "module",
   "license": "MIT",

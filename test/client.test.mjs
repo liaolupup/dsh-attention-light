@@ -575,6 +575,7 @@ test('completionUnread shows an orb numeric badge and list rows, but never a not
 
 test('clicking the light expands it to exactly the rows shown: up to three, with internal scroll for more and an empty message for none', () => {
   const zero = createAttentionEnvironment({ sessions: makeSessions() })
+  zero.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(zero)
   findOrb(tree).props.onClick()
   tree = renderWithEffects(zero)
@@ -593,6 +594,7 @@ test('clicking the light expands it to exactly the rows shown: up to three, with
       statuses.set('s' + index, { running: true, pendingInteraction: null })
     }
     const env = createAttentionEnvironment({ sessions: makeSessions(), statuses })
+    env.api.setAttentionPositionMode('free')
     let panelTree = renderWithEffects(env)
     assert.equal(findIsland(panelTree), null, 'running tasks wait for baseline or a click')
     findOrb(panelTree).props.onClick()
@@ -861,6 +863,7 @@ test('pending tasks turn the orb into the centered notice form with no badge and
     ]),
     sessions: makeSessions(),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   env.advanceBaseline()
   assert.equal(findIsland(tree), null)
@@ -941,6 +944,7 @@ test('the notice form appears for human-pending sessions, is centered on the orb
     statuses: runningOnly,
     storage: memoryStorage({ [POSITION_KEY]: JSON.stringify({ fx: 0.5, fy: 0.5 }) }),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   let orb = findOrb(tree)
   assert.equal(orb.props['data-notice'], 'false')
@@ -1209,6 +1213,7 @@ test('dragging past four pixels moves and persists the orb, collapses the island
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   let orb = findOrb(tree)
   const captured = []
@@ -1262,6 +1267,7 @@ test('a drag of four pixels or less stays a click, and an out-of-bounds drag is 
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   let orb = findOrb(tree)
   orb.props.onPointerDown({ button: 0, pointerId: 3, clientX: 966, clientY: 766, currentTarget: {} })
@@ -1280,6 +1286,7 @@ test('a drag of four pixels or less stays a click, and an out-of-bounds drag is 
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  clamped.api.setAttentionPositionMode('free')
   tree = renderWithEffects(clamped)
   orb = findOrb(tree)
   orb.props.onPointerDown({ button: 0, pointerId: 4, clientX: 966, clientY: 766, currentTarget: {} })
@@ -1301,6 +1308,7 @@ test('resizing recalculates rendered pixels from the saved normalized position w
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   assert.equal(findOrb(tree).props.style.left, '491px')
   assert.equal(findOrb(tree).props.style.top, '391px')
@@ -1339,12 +1347,13 @@ test('resizing recalculates rendered pixels from the saved normalized position w
   env.hooks.cleanupAll()
 })
 
-test('bad or unavailable localStorage falls back to the default orb position without throwing', () => {
+test('bad or unavailable localStorage falls back to the configured orb position without throwing', () => {
   const bad = createAttentionEnvironment({
     storage: memoryStorage({ [POSITION_KEY]: '{broken' }),
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  bad.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(bad)
   assert.equal(findOrb(tree).props.style.left, '966px')
   assert.equal(findOrb(tree).props.style.top, '766px')
@@ -1355,6 +1364,7 @@ test('bad or unavailable localStorage falls back to the default orb position wit
     statuses: new Map([['s1', { running: true, pendingInteraction: null }]]),
     sessions: makeSessions(),
   })
+  throwing.api.setAttentionPositionMode('free')
   tree = renderWithEffects(throwing)
   assert.ok(findOrb(tree))
   throwing.hooks.cleanupAll()
@@ -1514,6 +1524,7 @@ test('drag click suppression is bounded so a later keyboard click toggles the is
     statuses: new Map([['s1', makeStatus('approval', makeApproval('bash', 'bounded-1'))]]),
     sessions: makeSessions(),
   })
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   env.advanceBaseline()
   let orb = findOrb(tree)
@@ -1601,24 +1612,36 @@ test('client plugin injects services only (not package module names), while pack
   env.hooks.cleanupAll()
 })
 
-test('position mode defaults to free, persists fixed, and normalizes invalid values', () => {
+test('position mode defaults to fixed, persists free, and normalizes invalid values', () => {
   const env = createAttentionEnvironment()
   const api = env.api
-  assert.equal(api.getAttentionPositionMode(), 'free')
-  assert.equal(api.readAttentionPositionMode(), 'free')
+  assert.equal(api.getAttentionPositionMode(), 'fixed')
+  assert.equal(api.readAttentionPositionMode(), 'fixed')
   assert.equal(api.normalizeAttentionPositionMode('fixed'), 'fixed')
-  assert.equal(api.normalizeAttentionPositionMode('something-else'), 'free')
+  assert.equal(api.normalizeAttentionPositionMode('free'), 'free')
+  assert.equal(api.normalizeAttentionPositionMode('something-else'), 'fixed')
   const seen = []
   const unsubscribe = api.subscribeAttentionPositionMode(mode => seen.push(mode))
-  api.setAttentionPositionMode('fixed')
-  assert.equal(api.getAttentionPositionMode(), 'fixed')
-  assert.equal(env.storage.getItem('dsh-attention-light.position-mode.v1'), 'fixed')
-  api.setAttentionPositionMode('fixed')
-  assert.deepEqual(plain(seen), ['fixed'])
-  api.writeAttentionPositionMode('free')
+  api.setAttentionPositionMode('free')
   assert.equal(api.readAttentionPositionMode(), 'free')
+  assert.equal(api.getAttentionPositionMode(), 'free')
+  assert.equal(env.storage.getItem('dsh-attention-light.position-mode.v1'), 'free')
+  assert.deepEqual(plain(seen), ['free'])
+  api.setAttentionPositionMode('free')
+  assert.deepEqual(plain(seen), ['free'])
+  api.writeAttentionPositionMode('fixed')
+  assert.equal(api.readAttentionPositionMode(), 'fixed')
   unsubscribe()
   env.hooks.cleanupAll()
+
+  const storedFree = createAttentionEnvironment({ storage: memoryStorage({ 'dsh-attention-light.position-mode.v1': 'free' }) })
+  assert.equal(storedFree.api.getAttentionPositionMode(), 'free')
+  assert.equal(storedFree.api.readAttentionPositionMode(), 'free')
+  storedFree.hooks.cleanupAll()
+
+  const broken = createAttentionEnvironment({ storage: memoryStorage({ 'dsh-attention-light.position-mode.v1': 'bogus' }) })
+  assert.equal(broken.api.getAttentionPositionMode(), 'fixed')
+  broken.hooks.cleanupAll()
 })
 
 function createConversationStub(initialRect) {
@@ -1631,7 +1654,6 @@ test('fixed mode anchors inside the top-right of the conversation window and ign
   const env = createAttentionEnvironment()
   const state = createConversationStub({ left: 280, top: 76, right: 920, bottom: 776, width: 640, height: 700 })
   env.documentTarget.querySelector = selector => selector === '[data-conversation-content]' ? state.node : null
-  env.api.setAttentionPositionMode('fixed')
   let tree = renderWithEffects(env)
   let orb = findOrb(tree)
   assert.equal(orb.props['data-position-mode'], 'fixed')
@@ -1775,6 +1797,7 @@ test('fixed expansion keeps the conversation top-right as its boundary and only 
 
 test('free position mode keeps the existing drag and reset behavior', () => {
   const env = createAttentionEnvironment()
+  env.api.setAttentionPositionMode('free')
   let tree = renderWithEffects(env)
   let orb = findOrb(tree)
   assert.equal(orb.props['data-position-mode'], 'free')
@@ -1811,15 +1834,20 @@ test('the settings section offers both position modes and switches the overlay i
   assert.equal(findAllTreeNodes(tree, n => n.props && (hasClass(n, 'dsh-attention-light-mode-desc') || hasClass(n, 'dsh-attention-light-settings-note'))).length, 0)
   assert.equal(SOURCE.includes('dsh-attention-light-mode-desc'), false)
   assert.equal(SOURCE.includes('dsh-attention-light-settings-note'), false)
+  assert.deepEqual(plain(radios.map(radio => radio.props['aria-checked'])), ['false', 'true'])
+  assert.equal(env.api.getAttentionPositionMode(), 'fixed')
+  radios[0].props.onClick()
+  tree = env.hooks.render(settings.component, { t: env.t })
+  radios = findAllTreeNodes(tree, node => node.props && node.props.role === 'radio')
   assert.deepEqual(plain(radios.map(radio => radio.props['aria-checked'])), ['true', 'false'])
+  assert.equal(env.storage.getItem('dsh-attention-light.position-mode.v1'), 'free')
+  assert.equal(env.api.getAttentionPositionMode(), 'free')
   radios[1].props.onClick()
   tree = env.hooks.render(settings.component, { t: env.t })
   radios = findAllTreeNodes(tree, node => node.props && node.props.role === 'radio')
   assert.deepEqual(plain(radios.map(radio => radio.props['aria-checked'])), ['false', 'true'])
   assert.equal(env.storage.getItem('dsh-attention-light.position-mode.v1'), 'fixed')
   assert.equal(env.api.getAttentionPositionMode(), 'fixed')
-  radios[0].props.onClick()
-  assert.equal(env.api.getAttentionPositionMode(), 'free')
   assert.match(SOURCE, /\.dsh-attention-light-mode-option\.is-selected\{[^}]*border-color:var\(--dsw-alias-state-business-primary,#4d6bfe\)/)
   env.hooks.cleanupAll()
 })
