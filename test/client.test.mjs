@@ -521,9 +521,13 @@ test('completionUnread shows an orb numeric badge and list rows, but never a not
   tree = renderWithEffects(env)
   assert.equal(findClass(tree, 'dsh-attention-light-unread-badge').children, '2')
   const many = new Map()
+  const manySessions = makeSessions()
+  manySessions.byId = { ...manySessions.byId }
   for (let index = 0; index < 100; index += 1) {
     many.set('many-' + index, { running: false, pendingInteraction: null, completionUnread: true })
+    manySessions.byId['many-' + index] = { displayTitle: '批量会话 ' + index }
   }
+  env.state.sessions = manySessions
   env.state.statuses = many
   tree = renderWithEffects(env)
   assert.equal(findClass(tree, 'dsh-attention-light-unread-badge').children, '99+')
@@ -571,6 +575,61 @@ test('completionUnread shows an orb numeric badge and list rows, but never a not
   assert.equal(findOrb(tree).props['data-unread-badge'], 'false')
   assert.equal(findOrb(tree).props['data-kind'], 'idle')
   env.hooks.cleanupAll()
+})
+
+test('completionUnread is counted only after the session catalog identifies a main Agent', () => {
+  const env = createAttentionEnvironment({
+    sessions: { phase: 'pending', byId: {} },
+    statuses: new Map([
+      ['main', { running: false, pendingInteraction: null, completionUnread: true }],
+      ['sub', { running: false, pendingInteraction: null, completionUnread: true }],
+      ['ghost', { running: false, pendingInteraction: null, completionUnread: true }],
+    ]),
+  })
+  // Reading records can arrive before the session catalog. Without origin
+  // metadata these may be subagent completions, so they must not flash a badge.
+  let tree = renderWithEffects(env)
+  assert.equal(findOrb(tree).props['data-unread-badge'], 'false')
+  assert.equal(findClass(tree, 'dsh-attention-light-unread-badge').children, '')
+  assert.equal(findOrb(tree).props['data-kind'], 'idle')
+
+  // The catalog resolves the subagent row; only the main Agent remains counted.
+  env.state.sessions = { phase: 'ready', byId: {
+    main: { displayTitle: '主会话', cwd: '/Users/me/project' },
+    sub: { displayTitle: '子任务', parentId: 'main', origin: 'subagent', cwd: '/Users/me/project' },
+  } }
+  tree = renderWithEffects(env)
+  assert.equal(findOrb(tree).props['data-kind'], 'completed')
+  assert.equal(findOrb(tree).props['data-unread-badge'], 'true')
+  assert.equal(findClass(tree, 'dsh-attention-light-unread-badge').children, '1')
+
+  // DSH acknowledges the visible main session; nothing remains to show.
+  env.state.statuses = new Map([
+    ['main', { running: false, pendingInteraction: null, completionUnread: false }],
+    ['sub', { running: false, pendingInteraction: null, completionUnread: true }],
+  ])
+  tree = renderWithEffects(env)
+  assert.equal(findOrb(tree).props['data-unread-badge'], 'false')
+  assert.equal(findClass(tree, 'dsh-attention-light-unread-badge').children, '')
+  assert.equal(findOrb(tree).props['data-kind'], 'idle')
+  env.hooks.cleanupAll()
+})
+
+test('collectAttentionItems ignores completed records it cannot attribute to a main Agent', () => {
+  const api = createAttentionEnvironment().api
+  const statuses = new Map([
+    ['main', { completionUnread: true }],
+    ['sub', { completionUnread: true }],
+    ['ghost', { completionUnread: true }],
+  ])
+  const pending = api.collectAttentionItems(statuses, { phase: 'pending', byId: {} })
+  assert.deepEqual(plain(pending.map(item => item.sessionId)), [])
+  const ready = api.collectAttentionItems(statuses, { phase: 'ready', byId: {
+    main: { displayTitle: '主会话' },
+    sub: { displayTitle: '子任务', origin: 'subagent' },
+  } })
+  assert.deepEqual(plain(ready.map(item => item.sessionId)), ['main'])
+  assert.equal(ready[0].kind, 'completed')
 })
 
 test('clicking the light expands it to exactly the rows shown: up to three, with internal scroll for more and an empty message for none', () => {
