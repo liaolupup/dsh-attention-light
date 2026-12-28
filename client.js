@@ -681,7 +681,8 @@ window.__ModuleLoader__.load({
         } else if (status.completionUnread === true) {
           // DSH's host-confirmed completion reminder: finished but not read.
           // It is softer than a human-action request (no notice pill), but it
-          // still needs a small unread dot and a row in the task list.
+          // still needs a small unread dot and a row in the task list once the
+          // session catalog can attribute it to a main Agent.
           kind = 'completed'
         }
         if (!kind) return
@@ -693,6 +694,10 @@ window.__ModuleLoader__.load({
         // Reminders are only for main Agents. Subagent activity stays inside
         // its parent session and never becomes a separate row on this light.
         if (session && session.origin === 'subagent') return
+        // Reading records can arrive before the session catalog and carry no
+        // origin of their own. Until a catalog row proves the completion is a
+        // main Agent's, counting it would flash subagent completions as unread.
+        if (kind === 'completed' && !session) return
         if (attentionIsSessionExcludedBySet(sessionId, session, excludedWorkspaceSet, workspaces)) return
         const cwd = session && (attentionText(session.cwd) || attentionText(session.workspacePath))
         const sessionTitle = (session && (attentionText(session.displayTitle) || attentionText(session.title)))
