@@ -10,23 +10,23 @@ DeepSeek Harness（DSH）插件：在会话页常驻一枚 18px 的 **Attention 
 
 - **通知胶囊 → 任务列表**：有新的人工待办时，呼吸灯展开为通知胶囊；点击后打开任务列表，点击条目跳转到对应会话。子 Agent 不进入提醒。
 - **会话页专属**：只在对话页面（Conversation）显示；切换到插件、自动化等页面自动隐藏，返回后恢复，不会改动设置。
-- **位置模式**：默认固定到对话窗口右上角；也可以在设置中改为自由拖动（双击复位）。
-- **设置**：显示开关、位置模式、排除工作区（支持工作区树的父子联动）。
+- **位置模式**：默认固定到对话窗口右上角；也可以在插件页的设置中改为自由拖动（双击复位）。
+- **设置**：显示开关、位置模式、排除工作区（支持工作区树的父子联动），位于 **插件 → 页面呼吸灯 → 设置**。
 - **外观与无障碍**：自动跟随 DSH 深/浅色主题；支持键盘操作、`aria-live` 与 `prefers-reduced-motion`。
 
 完整行为与边界见 [详细说明](docs/DETAIL.zh.md) · [English](docs/DETAIL.md)。
 
 ## 截图
 
-| 通知胶囊 | 设置 |
+| 通知胶囊 | 设置（插件页） |
 |---|---|
-| ![通知胶囊](docs/screenshots/02-notice-dark.png) | ![设置页](docs/screenshots/04-settings-dark.png) |
+| ![通知胶囊](docs/screenshots/02-notice-dark.png) | ![插件页设置](docs/screenshots/04-settings-dark.png) |
 
 ![浅色主题下的任务列表](docs/screenshots/03-tasks-light.png)
 
 ## 安装
 
-要求 DSH `>=0.3.0-rc.4 <0.4.0-0`。
+要求 DSH `^0.4.0-rc.1`。
 
 ```sh
 # 从 npm 安装到 profile（示例 profile 为 desktop）

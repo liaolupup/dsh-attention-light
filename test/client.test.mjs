@@ -1663,11 +1663,12 @@ test('list rows include only main Agents and keep workspace ordering; subagent r
 
 test('client plugin injects services only (not package module names), while package inject lists its client UI peers', () => {
   const env = createAttentionEnvironment()
-  assert.deepEqual(plain(env.plugin.inject), ['slots', 'locale', 'uiSession.sessionStatus', 'uiWorkspace'])
+  assert.deepEqual(plain(env.plugin.inject), ['slots', 'locale', 'uiSession:sessionStatus', 'uiWorkspace'])
   assert.ok(env.plugin.inject.every(name => !name.startsWith('@deepseek-ai/')))
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'))
-  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings-general'))
+  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'))
+  assert.equal(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'), false)
+  assert.equal(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings-general'), false)
   env.hooks.cleanupAll()
 })
 
@@ -1877,12 +1878,12 @@ test('free position mode keeps the existing drag and reset behavior', () => {
   env.hooks.cleanupAll()
 })
 
-test('the settings section offers both position modes and switches the overlay immediately', () => {
+test('the plugin page settings offer both position modes and switch the overlay immediately', () => {
   const env = createAttentionEnvironment()
-  const settings = env.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const settings = env.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   assert.ok(settings)
-  assert.equal(settings.options.name, 'settings.section')
-  assert.ok(settings.options.label().endsWith('settings.nav'))
+  assert.equal(settings.options.key, 'dsh-attention-light')
+  assert.equal(env.registrations.some(entry => entry.options.name === 'settings.section'), false)
   let tree = env.hooks.render(settings.component, { t: env.t })
   env.hooks.runEffects()
   tree = env.hooks.render(settings.component, { t: env.t })
@@ -2083,7 +2084,7 @@ test('workspace tree toggling selects a parent subtree, preserves unrelated pick
 
 test('settings renders exclusions as an indented workspace tree and shows inherited child checks', () => {
   const env = createAttentionEnvironment()
-  const settings = env.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const settings = env.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   const workspaces = {
     items: [
       { workspaceId: 'root', title: '项目', path: '/Users/me/project', sessionIds: [] },
@@ -2146,7 +2147,7 @@ test('settings renders exclusions as an indented workspace tree and shows inheri
 
 test('settings provides a multi-select workspace dropdown that persists exclusions and notifies immediately', () => {
   const env = createAttentionEnvironment()
-  const settings = env.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const settings = env.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   const workspaces = {
     items: [
       { workspaceId: 'ws1', title: '项目 A', path: '/Users/me/project-a', sessionIds: ['s1'] },
@@ -2204,7 +2205,7 @@ test('settings provides a multi-select workspace dropdown that persists exclusio
 
   // Empty workspace list still opens a clear empty-state row.
   const emptyEnv = createAttentionEnvironment({ locale: 'en' })
-  const empty = emptyEnv.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const empty = emptyEnv.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   let emptyTree = emptyEnv.hooks.render(empty.component, { t: emptyEnv.t, useWorkspaces: selector => selector({ items: [] }) })
   emptyEnv.hooks.runEffects()
   emptyTree = emptyEnv.hooks.render(empty.component, { t: emptyEnv.t, useWorkspaces: selector => selector({ items: [] }) })
@@ -2415,7 +2416,7 @@ test('fixed mode stops measuring conversation geometry while a non-conversation 
 
 test('settings exposes the display switch and toggles the overlay immediately', () => {
   const env = createAttentionEnvironment()
-  const settings = env.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const settings = env.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   let tree = env.hooks.render(settings.component, { t: env.t })
   env.hooks.runEffects()
   tree = env.hooks.render(settings.component, { t: env.t })
@@ -2446,7 +2447,7 @@ test('settings exposes the display switch and toggles the overlay immediately', 
 
 test('settings keeps its own stylesheet when the display switch hides the overlay', () => {
   const env = createAttentionEnvironment()
-  const settings = env.registrations.find(entry => entry.options.id === 'dsh-attention-light-settings')
+  const settings = env.registrations.find(entry => entry.options.name === 'plugins.bundle.config')
   let tree = env.hooks.render(settings.component, { t: env.t })
   env.hooks.runEffects()
   tree = env.hooks.render(settings.component, { t: env.t })

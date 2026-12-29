@@ -920,10 +920,9 @@ window.__ModuleLoader__.load({
       "attention.idleAria": "页面呼吸灯：暂无正在执行的任务",
       "attention.emptyRunning": "暂无正在执行的任务",
       "attention.unknownWorkspace": "未知工作区",
-      "attention.fixedHint": "固定在对话窗口右上角，可在设置中切换位置模式",
+      "attention.fixedHint": "固定在对话窗口右上角，可在插件页设置中切换位置模式",
       "attention.noticeOne": "有 1 个会话需要你处理",
       "attention.noticeMany": "有 {count} 个会话需要你处理",
-      "settings.nav": "页面呼吸灯",
       "settings.title": "页面呼吸灯",
       "settings.description": "选择呼吸灯的位置。",
       "settings.visible": "显示呼吸灯",
@@ -954,10 +953,9 @@ window.__ModuleLoader__.load({
       "attention.idleAria": "Attention light: no tasks are running right now",
       "attention.emptyRunning": "No tasks are running right now",
       "attention.unknownWorkspace": "Unknown workspace",
-      "attention.fixedHint": "Fixed to the conversation top-right; change in Settings",
+      "attention.fixedHint": "Fixed to the conversation top-right; change in the plugin settings",
       "attention.noticeOne": "1 session needs your input",
       "attention.noticeMany": "{count} sessions need your input",
-      "settings.nav": "Attention Light",
       "settings.title": "Attention Light",
       "settings.description": "Choose where the light sits.",
       "settings.visible": "Show breathing light",
@@ -2012,7 +2010,7 @@ window.__ModuleLoader__.load({
       // Cordis service names only. Package peers (settings UI modules) belong
       // in package.json dsh.client.inject, not here; listing package names here
       // makes the plugin wait for nonexistent services and never renders.
-      inject: ['slots', 'locale', 'uiSession.sessionStatus', 'uiWorkspace'],
+      inject: ['slots', 'locale', 'uiSession:sessionStatus', 'uiWorkspace'],
       __test: {
         attentionFormat,
         normalizeAttentionPosition,
@@ -2081,14 +2079,12 @@ window.__ModuleLoader__.load({
           ctx.locale.register(NS, { zh: DICTS.zh, en: DICTS.en })
         }
         const t = ctx.locale && typeof ctx.locale.bind === 'function' ? ctx.locale.bind(NS) : fallbackText
-        ctx.slots.inject('settings.section', function () {
+        ctx.slots.inject('plugins.bundle.config', function () {
           return ctx.slots.register({
-            name: 'settings.section',
-            id: 'dsh-attention-light-settings',
-            order: 62,
-            label: function () { return t('settings.nav') },
+            name: 'plugins.bundle.config',
+            key: 'dsh-attention-light',
             locale: NS,
-          }, function AttentionLightSettingsSection(props) {
+          }, function AttentionLightBundleConfig(props) {
             return h(AttentionLightSettings, Object.assign({}, props || {}, {
               t: props && typeof props.t === 'function' ? props.t : t,
             }))
